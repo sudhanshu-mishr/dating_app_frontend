@@ -5,10 +5,10 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
-  StyleSheet,
   StatusBar,
   SafeAreaView,
   Platform,
+  StyleSheet,
 } from "react-native";
 import { router } from "expo-router";
 import api from "../utils/api";
@@ -31,16 +31,12 @@ export default function LoginScreen() {
       Alert.alert("Error", "Enter phone number");
       return;
     }
-
     try {
       setLoading(true);
-
       const res = await api.post("/api/auth/login", {
         phoneNumber: selectedCountry.dial + phoneNumber,
       });
-
       const data = res.data;
-
       if (data.success) {
         await saveAuthData(data);
         await saveToken(data.token);
@@ -58,49 +54,72 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView className="flex-1 bg-spark-bg">
       <StatusBar barStyle="light-content" backgroundColor="#0d0d12" />
 
       {/* ── Header ── */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Text style={styles.backArrow}>←</Text>
+      <View className="flex-row items-center justify-between px-5 pt-3 pb-2 border-b border-[#1e1e28]">
+        <TouchableOpacity
+          className="w-10 h-10 justify-center"
+          onPress={() => router.back()}
+        >
+          <Text className="text-[#aaaaaa] text-2xl">←</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Spark</Text>
-        <View style={{ width: 40 }} />
+
+        <Text className="text-spark-salmon text-xl font-extrabold tracking-wide">
+          Spark
+        </Text>
+
+        <View className="w-10" />
       </View>
 
       {/* ── Body ── */}
-      <View style={styles.body}>
+      <View className="flex-1 px-6 pt-8 items-center">
+
         {/* Logo */}
-        <View style={styles.logoBg}>
-          <Text style={styles.logoMark}>✦S</Text>
-          <Text style={styles.logoSub}>LUMINOUS</Text>
+        <View
+          className="w-[90px] h-[90px] rounded-full bg-[#1a1a24] border border-[#2a2a38] justify-center items-center mb-6"
+          style={styles.logoShadow}
+        >
+          <Text className="text-spark-salmon text-2xl font-black">✦S</Text>
+          <Text className="text-spark-salmon text-[7px] font-bold tracking-[2.5px] mt-1">
+            LUMINOUS
+          </Text>
         </View>
 
-        {/* Heading */}
-        <Text style={styles.title}>Welcome Back</Text>
-        <Text style={styles.subtitle}>
+        {/* Title */}
+        <Text className="text-white text-[32px] font-extrabold text-center mb-2 tracking-tight">
+          Welcome Back
+        </Text>
+        <Text className="text-spark-muted text-sm text-center leading-6 mb-7">
           Sign in to continue your journey through{"\n"}the Spark network.
         </Text>
 
         {/* ── Card ── */}
-        <View style={styles.card}>
-          <Text style={styles.fieldLabel}>Phone Number</Text>
+        <View className="w-full bg-spark-card rounded-[22px] p-5 border border-spark-border">
+
+          {/* Field label */}
+          <Text className="text-[#ccccdd] text-xs font-bold tracking-wider mb-2.5">
+            Phone Number
+          </Text>
 
           {/* Phone Row */}
-          <View style={styles.phoneRow}>
+          <View className="flex-row gap-2.5 mb-3.5">
+            {/* Country picker */}
             <TouchableOpacity
-              style={styles.countryBtn}
+              className="flex-row items-center bg-spark-input rounded-2xl px-3.5 py-3.5 border border-spark-border gap-1.5"
               activeOpacity={0.75}
               onPress={() => setShowCountryPicker((v) => !v)}
             >
-              <Text style={styles.countryCode}>{selectedCountry.code}</Text>
-              <Text style={styles.chevron}>▾</Text>
+              <Text className="text-white text-sm font-semibold">
+                {selectedCountry.code}
+              </Text>
+              <Text className="text-spark-muted text-[10px]">▾</Text>
             </TouchableOpacity>
 
+            {/* Phone input */}
             <TextInput
-              style={styles.phoneInput}
+              className="flex-1 bg-spark-input rounded-2xl px-4 py-3.5 text-white text-sm border border-spark-border"
               placeholder={`${selectedCountry.dial} (555) 000-0000`}
               placeholderTextColor="#44445a"
               value={phoneNumber}
@@ -110,19 +129,23 @@ export default function LoginScreen() {
             />
           </View>
 
-          {/* Country dropdown */}
+          {/* Country Dropdown */}
           {showCountryPicker && (
-            <View style={styles.dropdown}>
-              {COUNTRY_OPTIONS.map((c) => (
+            <View className="bg-[#1c1c28] rounded-xl mb-3 border border-spark-border overflow-hidden">
+              {COUNTRY_OPTIONS.map((c, idx) => (
                 <TouchableOpacity
                   key={c.code}
-                  style={styles.dropdownItem}
+                  className={`py-3 px-4 ${
+                    idx < COUNTRY_OPTIONS.length - 1
+                      ? "border-b border-[#2a2a38]"
+                      : ""
+                  }`}
                   onPress={() => {
                     setSelectedCountry(c);
                     setShowCountryPicker(false);
                   }}
                 >
-                  <Text style={styles.dropdownText}>
+                  <Text className="text-[#dddddd] text-sm">
                     {c.code}  {c.dial}
                   </Text>
                 </TouchableOpacity>
@@ -130,53 +153,71 @@ export default function LoginScreen() {
             </View>
           )}
 
-          {/* Send Code — gradient-style via overlapping views */}
+          {/* Send Code Button */}
           <TouchableOpacity
-            style={[styles.sendBtn, loading && styles.sendBtnDisabled]}
+            className={`rounded-full py-4 items-center mb-4 ${
+              loading ? "bg-[#444444]" : "bg-spark-accent"
+            }`}
+            style={!loading ? styles.btnShadow : undefined}
             activeOpacity={0.85}
             onPress={handleLogin}
             disabled={loading}
           >
-            <Text style={styles.sendBtnText}>
+            <Text className="text-white text-base font-bold tracking-wide">
               {loading ? "Sending…" : "Send Code"}
             </Text>
           </TouchableOpacity>
 
           {/* OR Divider */}
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>OR</Text>
-            <View style={styles.dividerLine} />
+          <View className="flex-row items-center mb-4">
+            <View className="flex-1 h-px bg-[#2a2a38]" />
+            <Text className="text-spark-muted text-[11px] font-bold tracking-[2px] mx-3">
+              OR
+            </Text>
+            <View className="flex-1 h-px bg-[#2a2a38]" />
           </View>
 
           {/* Social Buttons */}
-          <View style={styles.socialRow}>
-            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.75}>
-              <Text style={styles.socialBtnText}>GOOGLE</Text>
+          <View className="flex-row gap-3">
+            <TouchableOpacity
+              className="flex-1 bg-spark-input rounded-2xl py-3.5 items-center border border-spark-border"
+              activeOpacity={0.75}
+            >
+              <Text className="text-white text-xs font-black tracking-[1.8px]">
+                GOOGLE
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.75}>
-              <Text style={styles.socialBtnText}>iOS</Text>
+
+            <TouchableOpacity
+              className="flex-1 bg-spark-input rounded-2xl py-3.5 items-center border border-spark-border"
+              activeOpacity={0.75}
+            >
+              <Text className="text-white text-xs font-black tracking-[2px]">
+                iOS
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Footer Legal */}
-        <Text style={styles.legalText}>
+        {/* Legal Footer */}
+        <Text className="text-spark-muted text-xs text-center mt-5 leading-5">
           By tapping 'Send Code', you agree to our{"\n"}
-          <Text style={styles.legalLink}>Terms of Service</Text>
-          <Text style={styles.legalText}> and </Text>
-          <Text style={styles.legalLink}>Privacy Policy</Text>
-          <Text style={styles.legalText}>.</Text>
+          <Text className="text-spark-salmon font-semibold">
+            Terms of Service
+          </Text>
+          <Text className="text-spark-muted"> and </Text>
+          <Text className="text-spark-salmon font-semibold">Privacy Policy</Text>
+          <Text className="text-spark-muted">.</Text>
         </Text>
 
-        {/* Register link */}
+        {/* Register Link */}
         <TouchableOpacity
-          style={styles.registerRow}
+          className="mt-4 py-2"
           onPress={() => router.push("/components/Register")}
         >
-          <Text style={styles.registerText}>
+          <Text className="text-spark-muted text-sm text-center">
             Don't have an account?{" "}
-            <Text style={styles.registerHighlight}>Register</Text>
+            <Text className="text-spark-salmon font-bold">Register</Text>
           </Text>
         </TouchableOpacity>
       </View>
@@ -184,213 +225,20 @@ export default function LoginScreen() {
   );
 }
 
-const SALMON = "#ff6b6b";
-const ORANGE = "#ff9f43";
-const BG = "#0d0d12";
-const CARD_BG = "#14141c";
-const INPUT_BG = "#0d0d12";
-const BORDER = "#22222e";
-const MUTED = "#555568";
-
+/* Only for shadow effects — not achievable via NativeWind alone */
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: BG,
-  },
-
-  /* Header */
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === "android" ? 14 : 8,
-    paddingBottom: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#1e1e28",
-  },
-  backBtn: { width: 40, height: 40, justifyContent: "center" },
-  backArrow: { color: "#aaa", fontSize: 24 },
-  headerTitle: {
-    color: SALMON,
-    fontSize: 22,
-    fontWeight: "800",
-    letterSpacing: 0.5,
-  },
-
-  /* Body */
-  body: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 30,
-    alignItems: "center",
-  },
-
-  /* Logo */
-  logoBg: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: "#1a1a24",
-    borderWidth: 1.5,
-    borderColor: "#2a2a38",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 22,
-    shadowColor: SALMON,
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
+  logoShadow: {
+    shadowColor: "#ff6b6b",
+    shadowOpacity: 0.2,
+    shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
   },
-  logoMark: { color: SALMON, fontSize: 22, fontWeight: "900" },
-  logoSub: {
-    color: SALMON,
-    fontSize: 7.5,
-    fontWeight: "800",
-    letterSpacing: 2.5,
-    marginTop: 3,
-  },
-
-  /* Title */
-  title: {
-    color: "#ffffff",
-    fontSize: 32,
-    fontWeight: "800",
-    textAlign: "center",
-    marginBottom: 10,
-  },
-  subtitle: {
-    color: MUTED,
-    fontSize: 13.5,
-    textAlign: "center",
-    lineHeight: 21,
-    marginBottom: 26,
-  },
-
-  /* Card */
-  card: {
-    width: "100%",
-    backgroundColor: CARD_BG,
-    borderRadius: 22,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: BORDER,
-  },
-  fieldLabel: {
-    color: "#ccccdd",
-    fontSize: 12.5,
-    fontWeight: "700",
-    letterSpacing: 0.4,
-    marginBottom: 10,
-  },
-
-  /* Phone Row */
-  phoneRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 14,
-  },
-  countryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: INPUT_BG,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    borderWidth: 1,
-    borderColor: BORDER,
-    gap: 6,
-  },
-  countryCode: { color: "#fff", fontSize: 13.5, fontWeight: "600" },
-  chevron: { color: MUTED, fontSize: 10 },
-  phoneInput: {
-    flex: 1,
-    backgroundColor: INPUT_BG,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    color: "#fff",
-    fontSize: 13.5,
-    borderWidth: 1,
-    borderColor: BORDER,
-  },
-
-  /* Dropdown */
-  dropdown: {
-    backgroundColor: "#1c1c28",
-    borderRadius: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: BORDER,
-    overflow: "hidden",
-  },
-  dropdownItem: {
-    paddingVertical: 11,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#2a2a38",
-  },
-  dropdownText: { color: "#ddd", fontSize: 13.5 },
-
-  /* Send Code button — coral→orange gradient approximated */
-  sendBtn: {
-    borderRadius: 50,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginBottom: 16,
-    // Approximated gradient: use a mid-salmon colour
-    backgroundColor: "#ff7e5f",
-    shadowColor: SALMON,
-    shadowOpacity: 0.45,
-    shadowRadius: 14,
+  btnShadow: {
+    shadowColor: "#ff6b6b",
+    shadowOpacity: 0.5,
+    shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 10,
+    elevation: 12,
   },
-  sendBtnDisabled: { backgroundColor: "#444", shadowOpacity: 0 },
-  sendBtnText: { color: "#fff", fontSize: 15.5, fontWeight: "700", letterSpacing: 0.3 },
-
-  /* Divider */
-  dividerRow: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
-  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "#2a2a38" },
-  dividerText: {
-    color: MUTED,
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 2,
-    marginHorizontal: 12,
-  },
-
-  /* Social */
-  socialRow: { flexDirection: "row", gap: 12 },
-  socialBtn: {
-    flex: 1,
-    backgroundColor: INPUT_BG,
-    borderRadius: 14,
-    paddingVertical: 13,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: BORDER,
-  },
-  socialBtnText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1.8,
-  },
-
-  /* Legal footer */
-  legalText: {
-    color: MUTED,
-    fontSize: 11.5,
-    textAlign: "center",
-    marginTop: 20,
-    lineHeight: 20,
-  },
-  legalLink: { color: SALMON, fontWeight: "600" },
-
-  /* Register */
-  registerRow: { marginTop: 14, paddingVertical: 6 },
-  registerText: { color: MUTED, fontSize: 13, textAlign: "center" },
-  registerHighlight: { color: SALMON, fontWeight: "700" },
 });

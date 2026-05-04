@@ -9,7 +9,20 @@ module.exports = {
   ],
   presets: [require("nativewind/preset")],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        spark: {
+          bg: "#0d0d12",
+          card: "#14141c",
+          input: "#0d0d12",
+          border: "#22222e",
+          muted: "#555568",
+          salmon: "#ff6b6b",
+          orange: "#ff9f43",
+          accent: "#ff7e5f",
+        },
+      },
+    },
   },
   plugins: [],
 };
